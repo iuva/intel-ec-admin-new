@@ -250,6 +250,7 @@ import {
   modifyHostPassword,
   getVncInfo
 } from '@/api/host'
+import { getDMRInfo } from '@/utils/hwInfoUtils'
 
 // host_state（int，见接口文档 §3.1）→ 状态文案，与列表页 stateDict 口径一致
 const hostStateTextMap = {
@@ -506,8 +507,8 @@ export default {
         this.detail = d
         this.hostState = typeof d.host_state === 'number' ? d.host_state : null
         this.apprState = typeof d.appr_state === 'number' ? d.appr_state : null
-        this.hardwareJson = d.hw_info_current || {}
-        this.lastHardwareJson = d.hw_info_previous || null
+        this.hardwareJson = getDMRInfo(d.hw_info_current)
+        this.lastHardwareJson = getDMRInfo(d.hw_info_previous)
         this.hardwareLastUpdated = this.formatTime(d.hw_updated_time)
       }).catch(e => {
         this.$message.error(getErrMsg(e, 'Failed to load host detail'))

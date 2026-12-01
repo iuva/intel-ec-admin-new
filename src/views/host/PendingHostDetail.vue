@@ -143,6 +143,7 @@ import { roleMixin, PASSWORD_MASK } from '@/utils/roles'
 import { countDiffStats } from './jsonDiff'
 import { fetchPendingHostDetail, activateHost, getHwRecord, getHWV } from '@/api/appr-host'
 import { stateDict } from '@/store/dict'
+import { getDMRInfo } from '@/utils/hwInfoUtils'
 
 // 业务错误提示：优先展示服务端 message（如 422 approve_failed/process_failed）
 const getErrMsg = (e, fallback) => (e && e.response && e.response.data && e.response.data.message) || fallback
@@ -410,8 +411,8 @@ export default {
       getHWV(record.hw_rec_id).then(res => {
         const d = res || {}
         this.activeRecord = {
-          pendingData: d.hw_info || {},
-          approvedData: (d.previous && d.previous.hw_info) || {}
+          pendingData: getDMRInfo(d.hw_info),
+          approvedData: getDMRInfo(d.previous && d.previous.hw_info)
         }
         // 统计各面板新增/删除/修改字段数（+绿 / ~黄 / -红 徽标）
         this.computeDiffStats()
