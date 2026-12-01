@@ -271,13 +271,15 @@ export default {
       this.$confirm({
         title: 'Batch Approve Version Upgrade',
         content: `Are you sure to batch approve version upgrade for ${this.selectedRowKeys.length} selected hosts?`,
+        // 返回 Promise：确认框 OK 按钮进入 loading，请求成功才关闭，失败保持弹窗可重试
         onOk () {
-          activateHost({ host_ids: that.selectedRowKeys, diff_type: 1 }).then(() => {
+          return activateHost({ host_ids: that.selectedRowKeys, diff_type: 1 }).then(() => {
             that.$message.success(`Version upgrade approved for ${that.selectedRowKeys.length} hosts`)
             that.$refs.table.clearSelected()
             that.$refs.table.refresh()
           }).catch(e => {
             that.$message.error(getErrMsg(e, 'Failed to batch approve version upgrade'))
+            return Promise.reject(e)
           })
         }
       })
@@ -330,12 +332,14 @@ export default {
       this.$confirm({
         title: 'Approve Enable',
         content: `Are you sure to approve and enable Host ${record.host_no || record.host_id} (${record.host_ip})?`,
+        // 返回 Promise：确认框 OK 按钮进入 loading，请求成功才关闭，失败保持弹窗可重试
         onOk () {
-          activateHost({ host_ids: [record.host_id], diff_type: record.diff_state }).then(() => {
+          return activateHost({ host_ids: [record.host_id], diff_type: record.diff_state }).then(() => {
             that.$message.success(`Host ${record.host_no || record.host_id} has been approved and enabled`)
             that.$refs.table.refresh()
           }).catch(e => {
             that.$message.error(getErrMsg(e, `Failed to approve Host ${record.host_no || record.host_id}`))
+            return Promise.reject(e)
           })
         }
       })
@@ -356,12 +360,14 @@ export default {
         title: 'Delete Host',
         content: `Are you sure to delete Host ${record.host_no || record.host_id} (${record.host_ip})? This cannot be undone!`,
         okType: 'danger',
+        // 返回 Promise：确认框 OK 按钮进入 loading，请求成功才关闭，失败保持弹窗可重试
         onOk () {
-          deleteEnabledHost(record.host_id).then(() => {
+          return deleteEnabledHost(record.host_id).then(() => {
             that.$message.success(`Host ${record.host_no || record.host_id} has been deleted`)
             that.$refs.table.refresh()
           }).catch(e => {
             that.$message.error(getErrMsg(e, `Failed to delete Host ${record.host_no || record.host_id}`))
+            return Promise.reject(e)
           })
         }
       })

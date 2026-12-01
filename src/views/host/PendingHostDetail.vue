@@ -445,17 +445,19 @@ export default {
         content: `Are you sure to approve and enable Host ${this.hostInfo.hostname} (${this.hostInfo.ip})?`,
         okText: 'Approve',
         cancelText: 'Cancel',
+        // 返回 Promise：确认框 OK 按钮进入 loading，请求成功才关闭，失败保持弹窗可重试
         onOk () {
           const payload = { host_ids: [that.hostId] }
           if (that.detail && that.detail.diff_state) {
             payload.diff_type = that.detail.diff_state
           }
-          activateHost(payload).then(() => {
+          return activateHost(payload).then(() => {
             that.$message.success(`Host ${that.hostInfo.hostname} has been approved and enabled`)
             // 审批通过后主机移出待审批池，返回列表页
             that.$router.replace('/pending-host')
           }).catch(e => {
             that.$message.error(getErrMsg(e, `Failed to approve Host ${that.hostInfo.hostname}`))
+            return Promise.reject(e)
           })
         }
       })

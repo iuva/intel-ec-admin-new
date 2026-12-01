@@ -258,12 +258,14 @@ export default {
         okText: 'Delete',
         okType: 'danger',
         cancelText: 'Cancel',
+        // 返回 Promise：确认框 OK 按钮进入 loading，请求成功才关闭，失败保持弹窗可重试
         onOk: () => {
-          deleteAccount(record.id).then(() => {
+          return deleteAccount(record.id).then(() => {
             this.$message.success(`Account ${record.user_account} deleted`)
             this.$refs.table.refresh()
           }).catch(error => {
             this.$message.error(this.getErrorMessage(error, 'Delete failed'))
+            return Promise.reject(error)
           })
         }
       })

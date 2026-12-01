@@ -718,13 +718,15 @@ export default {
         title: 'Disable Host',
         // 询问是否禁用 + 说明禁用后果（进入 Pending HOST）
         content: `Are you sure you want to disable Host ${this.hostInfo.hostname} (${this.hostInfo.ip})? After being disabled, the Host will be moved to Pending HOST.`,
+        // 返回 Promise：确认框 OK 按钮进入 loading，请求成功才关闭，失败保持弹窗可重试
         onOk () {
-          deactivateHost({ host_id: that.hostId }).then(() => {
+          return deactivateHost({ host_id: that.hostId }).then(() => {
             that.$message.success(`Host ${that.hostInfo.hostname} has been disabled`)
             // 停用后主机已移入 Pending HOST，返回 Available HOST 列表页
             that.$router.push('/available-host/list')
           }).catch(e => {
             that.$message.error(getErrMsg(e, `Failed to disable Host ${that.hostInfo.hostname}`))
+            return Promise.reject(e)
           })
         }
       })
@@ -735,12 +737,14 @@ export default {
       this.$confirm({
         title: 'Enable Host',
         content: `Are you sure you want to enable Host ${this.hostInfo.hostname} (${this.hostInfo.ip})? The Host will be restored to the Available HOST pool.`,
+        // 返回 Promise：确认框 OK 按钮进入 loading，请求成功才关闭，失败保持弹窗可重试
         onOk () {
-          enableHost({ host_id: that.hostId }).then(() => {
+          return enableHost({ host_id: that.hostId }).then(() => {
             that.$message.success(`Host ${that.hostInfo.hostname} has been enabled`)
             that.fetchDetail()
           }).catch(e => {
             that.$message.error(getErrMsg(e, `Failed to enable Host ${that.hostInfo.hostname}`))
+            return Promise.reject(e)
           })
         }
       })
@@ -752,8 +756,9 @@ export default {
         title: 'Go Offline',
         content: `Are you sure to send an offline notification to Host ${this.hostInfo.hostname} (${this.hostInfo.ip})? Once the notification is sent, the host will be initialized.`,
         okText: 'Send Notification',
+        // 返回 Promise：确认框 OK 按钮进入 loading，请求成功才关闭，失败保持弹窗可重试
         onOk () {
-          forceOfflineHost({ host_id: that.hostId }).then(res => {
+          return forceOfflineHost({ host_id: that.hostId }).then(res => {
             if (res && res.data && res.data.state === 'pending_approval') {
               that.$message.success(`A forced-offline approval request has been submitted for Host ${that.hostInfo.hostname}`)
             } else {
@@ -762,6 +767,7 @@ export default {
             that.fetchDetail()
           }).catch(e => {
             that.$message.error(getErrMsg(e, `Failed to send offline notification to Host ${that.hostInfo.hostname}`))
+            return Promise.reject(e)
           })
         }
       })

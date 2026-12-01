@@ -267,13 +267,15 @@ export default {
         title: 'Disable Host',
         // 询问是否禁用 + 说明禁用后果（进入 Pending HOST）
         content: `Are you sure you want to disable Host ${record.host_no} (${record.host_ip})? After being disabled, the Host will be moved to Pending HOST.`,
+        // 返回 Promise：确认框 OK 按钮进入 loading，请求成功才关闭，失败保持弹窗可重试
         onOk () {
           // 停用主机（§3.2：PUT /host/disable）
-          deactivateHost({ host_id: record.host_id }).then(() => {
+          return deactivateHost({ host_id: record.host_id }).then(() => {
             that.$message.success(`Host ${record.host_no} has been disabled`)
             that.$refs.table.refresh()
           }).catch(e => {
             that.$message.error(getErrMsg(e, `Failed to disable Host ${record.host_no}`))
+            return Promise.reject(e)
           })
         }
       })
@@ -287,9 +289,10 @@ export default {
         // 下发离线通知，Host 收到后进行初始化
         content: `Are you sure to send an offline notification to Host ${record.host_no} (${record.host_ip})? Once the notification is sent, the host will be initialized.`,
         okText: 'Send Notification',
+        // 返回 Promise：确认框 OK 按钮进入 loading，请求成功才关闭，失败保持弹窗可重试
         onOk () {
           // 强制下线（§3.2 C4 分叉）：FREE 态直接置 Offline；非 FREE 态转为审批申请进 Pending Approvals
-          forceOfflineHost({ host_id: record.host_id }).then(res => {
+          return forceOfflineHost({ host_id: record.host_id }).then(res => {
             if (res.data && res.data.state === 'pending_approval') {
               that.$message.success(`A forced-offline approval request has been submitted for Host ${record.host_no}`)
             } else {
@@ -298,6 +301,7 @@ export default {
             that.$refs.table.refresh()
           }).catch(e => {
             that.$message.error(getErrMsg(e, `Failed to send offline notification to Host ${record.host_no}`))
+            return Promise.reject(e)
           })
         }
       })
