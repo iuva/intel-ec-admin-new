@@ -243,6 +243,14 @@ export default {
 </script>
 
 <style lang="less" scoped>
+// 覆盖 global.less 对 page-header 的固定高度 + overflow: hidden，
+// 表单内容超出视口时由页面自身滚动，避免底部按钮被裁切
+.alert-config {
+  height: calc(100vh - 64px)!important;
+  display: block !important;
+  overflow-y: auto !important;
+}
+
 // 阈值输入框：默认 80px 过窄，统一加宽并保证各输入框宽度一致
 .threshold-input {
   width: 200px;
